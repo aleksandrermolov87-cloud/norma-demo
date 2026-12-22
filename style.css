@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 :root{--ink:#102e28;--brand:#086451;--edge:6.2vw;--bar:clamp(72px,11vh,112px);--foot:clamp(58px,9vh,90px)}
-body{margin:0;height:1100svh;color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#eff8f4}
+body{margin:0;height:100svh;color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#eff8f4}
 main{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 76% 60%,#b0e8d5,transparent 44%),radial-gradient(ellipse at 96% 10%,#d4eee9,transparent 48%),linear-gradient(130deg,#fbfcf7,#edf7f2 50%,#deeee8)}
 header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between;z-index:3}
 header{top:0;height:var(--bar)}
@@ -295,3 +295,7 @@ section.models p{font-size:clamp(17px,1.54vw,48px);max-width:21em}
  section.models p{font-size:3.3vh}
  .model-flow li{font-size:2.9vh}
 }
+
+html:not(.static),html:not(.static) body{overflow:hidden;overscroll-behavior-y:none}
+html:not(.static) main{touch-action:pan-x pinch-zoom}
+@media(pointer:coarse){html:not(.static) main{user-select:none;-webkit-user-select:none}}
