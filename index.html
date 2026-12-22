@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru" class="static">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Норма — медицинский помощник врача</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Два учебных случая. Как Норма сопоставляет клинические рекомендации с инструкциями из ГРЛС и подбирает расчёт.">
+<meta property="og:title" content="Норма — медицинский помощник врача">
+<meta property="og:description" content="Интерактивный разбор двух учебных случаев. Вход и регистрация не нужны.">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<main>
+  <header>
+    <button class="logo" aria-label="NORMA, в начало"><img src="logo.svg" alt="NORMA"></button>
+    <span class="demo-label">Демоверсия</span>
+  </header>
+  <section class="hero">
+    <h1>Норма —<br><em>медицинский</em><br>помощник врача.</h1>
+    <p>Она разбирает случай только по двум источникам — клиническим рекомендациям и инструкциям из ГРЛС.</p>
+    <button class="play" data-go="1">Посмотреть разбор <span>↓</span></button>
+  </section>
+  <div class="stage"><canvas width="960" height="960" aria-hidden="true"></canvas></div>
+  <div class="shadow"></div>
+  <div class="desk">
+
+    <article class="rail">
+      <div class="cap">Случай 01</div>
+      <div class="patient"><b>Женщина, 64 года</b><div>Диабет 2 типа</div></div>
+      <dl><dt>Функция почек</dt><dd>рСКФ 34 мл/мин/1,73 м²</dd><dt>Метформин</dt><dd>850 мг дважды в сутки</dd><dt>Исследование</dt><dd>КТ с в/в контрастом</dd></dl>
+    </article>
+    <article class="answer">
+      <div data-step="1">
+        <div class="cap">Диабет 2 типа · рСКФ 34 мл/мин/1,73 м²</div>
+        <h3>Пациентке назначена КТ с контрастом. Что проверить?</h3>
+        <div class="block"><b>Метформин · 850 мг × 2</b><p><mark>1 700 мг/сут</mark> в назначении. В рекомендациях для этой рСКФ — до 1 000 мг/сут.</p></div>
+      </div>
+      <div data-step="2" class="finding">
+        <div class="cap">Вывод Нормы · Метформин</div>
+        <h3>Перед КТ уточните два условия</h3>
+        <div class="block"><p><sup>1</sup> <mark class="kr">Тип контраста</mark> <sup class="second">2</sup> <mark class="rx">Дата КТ</mark></p></div>
+        <div class="reason"><b>Йодсодержащий контраст</b><span>Дата исследования не указана</span><strong>На какое число назначена КТ?</strong></div>
+      </div>
+      <div data-step="3">
+        <div class="cap">Пациентка, 79 лет · Фибрилляция предсердий · Перенесла ТИА</div>
+        <h3>Апиксабан перед полипэктомией</h3>
+        <div class="block">Достаточно ли данных для оценки перед вмешательством?<p>Нужен <mark>клиренс креатинина</mark>.</p></div>
+        <cite>Фибрилляция и трепетание предсердий · § 3.1.1.7</cite>
+      </div>
+    </article>
+    <article class="sources">
+      <div data-step="1">
+        <div class="source"><b><sup>1</sup> Клинические рекомендации</b><p>Сахарный диабет 2 типа у взрослых</p><cite>Бигуаниды · с. 41</cite></div>
+        <div class="source"><b><sup>2</sup> Инструкция из ГРЛС</b><p>Метформин · Противопоказания</p></div>
+      </div>
+      <div data-step="2" class="excerpt">
+        <div class="cap"><sup>1</sup> Клинические рекомендации</div>
+        <blockquote>«…при проведении исследований с в/в введением <mark class="kr">йодсодержащих рентгеноконтрастных препаратов</mark>…»</blockquote>
+        <cite>Сахарный диабет 2 типа у взрослых · § 7.2 · с. 86</cite>
+      </div>
+    </article>
+    <article class="calc">
+      <div data-step="1">
+        <div class="cap">Разница с пределом из рекомендаций</div>
+        <div class="result"><strong>+700 мг/сут</strong></div>
+      </div>
+      <div data-step="2" class="excerpt">
+        <div class="cap"><sup>2</sup> Инструкция из ГРЛС · Противопоказания</div>
+        <blockquote>«…<mark class="rx">менее 48 часов до и в течение 48 часов после</mark> проведения радиоизотопных или рентгенологических исследований с введением йодсодержащего контрастного вещества…»</blockquote>
+        <cite>Метформин · ЛП-№(014118)-(РГ-RU) · с. 3</cite>
+      </div>
+      <div data-step="3">
+        <div class="cap">Норма подобрала расчёт к случаю</div>
+        <div class="result"><div><h4>Клиренс креатинина</h4><p>Формула Кокрофта — Голта</p></div><div class="ring"><b>3 из 4</b></div></div>
+        <div class="fields"><div>Возраст и пол <b>79 лет, жен.</b></div><div>Креатинин <b>142 мкмоль/л</b></div></div>
+        <div class="block warn"><b>Для расчёта не хватает массы тела</b></div>
+      </div>
+    </article>
+  </div>
+  <div class="captions">
+    <h2>Норма проверяет <em>дозу по функции почек</em></h2>
+    <h2>Что ещё <em>важно до КТ?</em></h2>
+    <h2>Что уточняют <em>рекомендации?</em></h2>
+    <h2>Что добавляет <em>инструкция?</em></h2>
+    <h2>Два источника. <em>Один вопрос пациентке</em></h2>
+    <h2>Норма сама предлагает <em>нужный расчёт</em></h2>
+  </div>
+  <section class="final">
+    <div class="eyebrow"><i></i>Помощник с клиническим мышлением</div>
+    <h2>Разберите<br><em>свой случай</em></h2>
+    <p>Врачи участвовали в закрытом тестировании Нормы и опробовали её в клинической практике.</p>
+    <button type="button" class="play register" aria-haspopup="dialog">Зарегистрироваться</button>
+    <div class="login">Демоверсия · Регистрация отключена</div>
+  </section>
+  <footer>
+    <button class="next">Листайте вниз ↓</button>
+    <small>Учебный случай</small>
+    <nav aria-label="Разделы">
+      <button data-go="0" aria-label="В начало"></button>
+      <button data-go="1" aria-label="Случай 1. Доза"></button>
+      <button data-go="2" aria-label="Вывод"></button>
+      <button data-go="3" aria-label="Клинические рекомендации"></button>
+      <button data-go="4" aria-label="ГРЛС"></button>
+      <button data-go="5" aria-label="Сопоставление"></button>
+      <button data-go="6" aria-label="Случай 2. Полипэктомия"></button>
+      <button data-go="7" aria-label="Регистрация"></button>
+    </nav>
+  </footer>
+</main>
+<dialog aria-labelledby="demo-title" aria-describedby="demo-info">
+  <h2 id="demo-title">Это демоверсия</h2>
+  <p id="demo-info">Регистрация пока закрыта. Аккаунт не создан, вход через Яндекс ID не требуется.</p>
+  <button type="button" class="play close-dialog" autofocus>Понятно</button>
+</dialog>
+<script src="poses.js"></script><script src="motion.js"></script>
+</html>
