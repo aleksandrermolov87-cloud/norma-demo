@@ -253,3 +253,19 @@ dialog h2{margin:0 0 16px;font-size:32px}
 dialog p{font-size:17px}
 dialog .play{height:48px;margin-top:24px}
 .static .login{display:block}
+@media (min-width:1700px) and (min-height:900px) {
+ :root{--bar:min(10.5vh,6.4vw);--foot:min(8.8vh,5.3vw)}
+ .hero p,.final p{font-size:1.48vw}
+ .logo img{width:9.6vw}
+ .demo-label,.login,footer,small{font-size:1vw}
+ .play{font-size:1.17vw;height:4vw;padding-inline:1.8vw;gap:2vw;margin-top:4vh}
+ button span{font-size:1.55vw}
+ nav button{height:3vw;width:2vw}
+ nav button:after{height:.25vw}
+ .eyebrow{font-size:1.21vw}
+ .login{margin-top:1vw}
+ dialog{width:29vw;padding:2vw}
+ dialog h2{font-size:2.2vw}
+ dialog p{font-size:1.23vw}
+ dialog .play{height:3.4vw;margin-top:1.7vw}
+}

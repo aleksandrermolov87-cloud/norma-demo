@@ -11,38 +11,67 @@ function smooth(a,b,x) {
 const panels=[...document.querySelectorAll('article')], labels=[...document.querySelectorAll('[data-step]')];
 const titles=[...document.querySelectorAll('.captions h2')];
 const desk=$('.desk'),stage=$('.stage'),hero=$('.hero'),final=$('.final');
-const sheetURL=i=>'sheets/n'+i+'.webp';
-const sheets=new Map(),ctx=stage.querySelector('canvas').getContext('2d');
-let desired=-1,drawn=-1;
-function loadSheet(i) {
-  if(sheets.has(i)) return sheets.get(i);
-  const img=new Image();
-  img.src=sheetURL(i);
-  const entry={img,ready:false};
-  entry.decoded=img.decode().then(()=>{entry.ready=true}).catch(()=>{
-    stage.classList.add('still');
-  });
-  sheets.set(i,entry);
-  return entry;
+const canvas=stage.querySelector('canvas');
+const ctx=canvas.getContext('2d');
+const frames=new Map();
+let desired=-1, drawn=-1, tier, maxGrowth;
+function setResolution(size) {
+  const pixels=size*devicePixelRatio;
+  const next=pixels>1440?'uhd':'hd';
+  maxGrowth=Math.max(0,Math.min(.27,(next==='uhd'?2560:1440)/pixels-1));
+  if(next===tier)return;
+  tier=next;
+  frames.clear();
+  desired=drawn=-1;
+  canvas.width=canvas.height=tier==='uhd'?2560:1440;
+  ctx.imageSmoothingQuality='high';
 }
-function letter(frame){
-  const id=Math.round(frame);
-  const index=Math.floor(id/8);
-  const direction=Math.sign(id-desired);
+function loadFrame(index) {
+  const cached=frames.get(index);
+  if(cached)return cached;
+  const img=new Image();
+  const frame={img,ready:false};
+  frames.set(index,frame);
+  img.fetchPriority=index===desired?'high':'low';
+  img.src=tier+'/'+String(index).padStart(3,'0')+'.webp';
+  frame.decoded=img.decode().then(()=>{
+    if(frames.get(index)!==frame)return;
+    frame.ready=true;
+    if(index===desired || drawn===-1 || Math.abs(index-desired)<Math.abs(drawn-desired))paint(index,frame);
+  }).catch(()=>{
+    if(frames.get(index)!==frame)return;
+    frames.delete(index);
+    if(drawn<0)stage.classList.add('still');
+  });
+  return frame;
+}
+function paint(index,frame) {
+  if(drawn===index)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(frame.img,0,0);
+  stage.classList.remove('still');
+  drawn=index;
+}
+function letter(value) {
+  const id=Math.round(value);
+  if(id===desired && frames.has(id))return frames.get(id).decoded;
+  const direction=id>desired?1:-1;
   desired=id;
-  if(drawn===id)return;
-  const sheet=loadSheet(index);
-  if(!reduced.matches && direction){
-    for(const k of [index+direction,index+2*direction,index-direction]) if(k>=0&&k<=12)loadSheet(k);
-    for(const k of sheets.keys()) if(Math.abs(k-index)>3)sheets.delete(k);
+  const current=loadFrame(id);
+  if(current.ready)paint(id,current);
+  if(!reduced.matches){
+    // Keep the working set small even when a 4K display is attached.
+    const ahead=tier==='uhd'?6:9;
+    for(const key of frames.keys()) {
+      const offset=(key-id)*direction;
+      if(offset< -2 || offset>ahead)frames.delete(key);
+    }
+    for(let j=1;j<=ahead;j++){
+      const k=id+direction*j;
+      if(k>=0 && k<=96)loadFrame(k);
+    }
   }
-  function draw(){
-    if(id!==desired||!sheet.ready)return;
-    ctx.clearRect(0,0,960,960);
-    ctx.drawImage(sheet.img,(id%4)*600,Math.floor(id%8/4)*600,600,600,0,0,960,960);
-    drawn=id;
-  }
-  if(sheet.ready)draw();else return sheet.decoded.then(draw);
+  return current.decoded;
 }
 const last=markers.length-1;
 const stops=['Листайте вниз','К выводу','К рекомендациям','К инструкции','Сопоставить','Другой случай','К регистрации'];
@@ -53,6 +82,7 @@ function measure() {
   const w=innerWidth,h=innerHeight,top=$('header').offsetHeight;
   const gap=Math.min(hero.offsetTop,final.offsetTop)-top;
   const size=mobile?Math.min(w*1.12,gap*1.25):Math.min(w*.55,h*.93);
+  setResolution(size);
   shift=mobile?0:-.23*w;
   Object.assign(stage.style,{width:size+'px',height:size+'px',left:(mobile?w*.5:w*.73)-size/2+'px',top:(mobile?top+gap*.51:h*.49)-size/2+'px'});
   range=document.documentElement.scrollHeight-h;
@@ -78,17 +108,19 @@ function switchChapter(i) {
   labels.forEach(el=>{el.style.display=+el.dataset.step===scene?'flex':'none'});
   geometry=camera[[0,48,240,288][scene]].map(([a,,, ,b],k)=>{
     const w=Math.abs(a)*width,h=Math.abs(b)*height;
-    Object.assign(panels[k].style,{width:w+'px',height:h+'px'});
-    return [w,h];
+    // Rasterize text at the maximum camera magnification, then project down.
+    const zoom=scene===2?(compact.matches?1.25:1.875):1;
+    Object.assign(panels[k].style,{zoom,width:w+'px',height:h+'px'});
+    return [w,h,zoom];
   });
 }
 function fly(frame) {
   const n=Math.floor(frame),u=frame-n;
   const current=camera[n],next=camera[Math.min(336,n+1)];
   panels.forEach((el,k)=>{
-    const [w,h]=geometry[k];
+    const [w,h,zoom]=geometry[k];
     const [a,b,c,d,e,f,g,j,l]=current[k].map((v,i)=>mix(v,next[k][i],u));
-    el.style.transform='matrix3d('+[width*a/w,height*b/w,0,c/w,width*d/h,height*e/h,0,f/h,0,0,1,0,width*g,height*j,0,l].join(',')+')';
+    el.style.transform='scale('+(1/zoom)+') matrix3d('+[width*a/w,height*b/w,0,c/w,width*d/h,height*e/h,0,f/h,0,0,1,0,width*g,height*j,0,l].join(',')+')';
   });
 
 }
@@ -98,7 +130,7 @@ function render(t){
   const distance=Math.min(t,last-t),turn=smooth(0,.58,distance),edge=1-smooth(.05,.42,distance);
   hero.style.opacity=t<1?edge:0;final.style.opacity=t>last-1?edge:0;
   hero.style.translate=-turn*9+'vw 0';final.style.translate=-turn*9+'vw 0';
-  stage.style.transform='translateX('+shift*turn+'px) scale('+(1+.27*turn)+')';
+  stage.style.transform='translateX('+shift*turn+'px) scale('+(1+maxGrowth*turn)+')';
   stage.style.opacity=1-smooth(.48,.69,distance);
   $('.shadow').style.opacity=edge;
   const jobs=[];
