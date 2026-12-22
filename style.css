@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 :root{--ink:#102e28;--brand:#086451;--edge:6.2vw;--bar:clamp(72px,11vh,112px);--foot:clamp(58px,9vh,90px)}
-body{margin:0;height:975svh;color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#eff8f4}
+body{margin:0;height:1100svh;color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#eff8f4}
 main{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 76% 60%,#b0e8d5,transparent 44%),radial-gradient(ellipse at 96% 10%,#d4eee9,transparent 48%),linear-gradient(130deg,#fbfcf7,#edf7f2 50%,#deeee8)}
 header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between;z-index:3}
 header{top:0;height:var(--bar)}
@@ -268,4 +268,30 @@ dialog .play{height:48px;margin-top:24px}
  dialog h2{font-size:2.2vw}
  dialog p{font-size:1.23vw}
  dialog .play{height:3.4vw;margin-top:1.7vw}
+}
+main.explaining footer{justify-content:space-between}
+main.explaining footer .next{display:block}
+.models{display:grid;grid-template-columns:46% 54%;width:calc(100% - 2 * var(--edge));align-items:center}
+.models h2{font-size:min(5.55vw,10vh)}
+section.models p{font-size:clamp(17px,1.54vw,48px);max-width:21em}
+.model-flow{display:flex;height:min(66svh,42vw);align-items:center;gap:1vw}
+.model-flow img{height:100%;width:auto;flex:none}
+.model-flow ol{margin:0;padding:0;list-style:none;display:grid;grid-template-rows:repeat(3,1fr);height:100%;max-width:32vw}
+.model-flow li{display:flex;flex-direction:column;justify-content:center;gap:.4em;font-size:min(1.45vw,2.8vh);color:#38574e;letter-spacing:-.018em;line-height:1.4}
+.model-flow b{font-weight:550;color:var(--ink);letter-spacing:-.04em;font-size:1.54em;line-height:1.1}
+@media(max-aspect-ratio:1/1) {
+ .models{top:50%;bottom:auto;transform:translateY(-50%);grid-template-columns:1fr;gap:2svh}
+ .models h2{font-size:min(11vw,6.6svh);margin-top:0}
+ section.models p{font-size:min(4vw,2.12svh);max-width:32em}
+ .model-flow{height:min(44svh,79vw);gap:.8vw;margin-left:-3vw}
+ .model-flow ol{max-width:none}
+ .model-flow li{font-size:min(3.55vw,1.9svh);gap:.2em}
+ .model-flow b{font-size:1.34em}
+ nav{gap:2px}
+ nav button{width:clamp(12px,3.75vw,24px)}
+ footer .next{font-size:min(3.25vw,16px)}
+}
+@media(orientation:landscape) and (max-height:550px){
+ section.models p{font-size:3.3vh}
+ .model-flow li{font-size:2.9vh}
 }

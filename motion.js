@@ -11,10 +11,42 @@ function smooth(a,b,x) {
 const panels=[...document.querySelectorAll('article')], labels=[...document.querySelectorAll('[data-step]')];
 const titles=[...document.querySelectorAll('.captions h2')];
 const desk=$('.desk'),stage=$('.stage'),hero=$('.hero'),final=$('.final');
+const models=$('.models'),roles=[...models.querySelectorAll('li')];
 const canvas=stage.querySelector('canvas');
 const ctx=canvas.getContext('2d');
 const frames=new Map();
 let desired=-1, drawn=-1, tier, maxGrowth;
+// Coarse-to-fine delivery keeps all parts of the motion available on a cold cache.
+const sources=new Map();
+let controller;
+async function streamMotion() {
+  controller?.abort();
+  const {signal}=controller=new AbortController();
+  for(const url of sources.values()) URL.revokeObjectURL(url);
+  sources.clear();
+  if(reduced.matches)return;
+  try {
+    for(const stride of [8,4,2,1]){
+      const response=await fetch(tier+'/motion-'+stride+'.bin',{signal});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const data=await response.arrayBuffer();
+      if(signal.aborted)return;
+      const view=new DataView(data);
+      for(let pos=0;pos<data.byteLength;){
+        const id=view.getUint8(pos), bytes=view.getUint32(pos+1,true);
+        pos+=5;
+        if(pos+bytes>data.byteLength)throw new Error('Incomplete animation pack');
+        sources.set(id,URL.createObjectURL(new Blob([data.slice(pos,pos+bytes)],{type:'image/webp'})));
+        pos+=bytes;
+      }
+      if(entrance!==null && stride===8){entrance=performance.now();schedule()}
+      else if(desired>0)letter(desired);
+      if(navigator.connection?.saveData)break;
+    }
+  }catch(error){
+    if(!signal.aborted){entrance=null;console.warn('Reduced motion detail:',error.message);schedule()}
+  }
+}
 function setResolution(size) {
   const pixels=size*devicePixelRatio;
   const next=pixels>1440?'uhd':'hd';
@@ -25,6 +57,7 @@ function setResolution(size) {
   desired=drawn=-1;
   canvas.width=canvas.height=tier==='uhd'?2560:1440;
   ctx.imageSmoothingQuality='high';
+  streamMotion();
 }
 function loadFrame(index) {
   const cached=frames.get(index);
@@ -33,11 +66,11 @@ function loadFrame(index) {
   const frame={img,ready:false};
   frames.set(index,frame);
   img.fetchPriority=index===desired?'high':'low';
-  img.src=tier+'/'+String(index).padStart(3,'0')+'.webp';
+  img.src=index===0?tier+'/000.webp':sources.get(index);
   frame.decoded=img.decode().then(()=>{
     if(frames.get(index)!==frame)return;
     frame.ready=true;
-    if(index===desired || drawn===-1 || Math.abs(index-desired)<Math.abs(drawn-desired))paint(index,frame);
+    if(index===desired || drawn===-1 || Math.abs(index-desired)<=Math.abs(drawn-desired))paint(index,frame);
   }).catch(()=>{
     if(frames.get(index)!==frame)return;
     frames.delete(index);
@@ -54,27 +87,27 @@ function paint(index,frame) {
 }
 function letter(value) {
   const id=Math.round(value);
-  if(id===desired && frames.has(id))return frames.get(id).decoded;
-  const direction=id>desired?1:-1;
+  const direction=id===desired?(id===0?1:-1):Math.sign(id-desired);
   desired=id;
-  const current=loadFrame(id);
-  if(current.ready)paint(id,current);
-  if(!reduced.matches){
-    // Keep the working set small even when a 4K display is attached.
-    const ahead=tier==='uhd'?6:9;
-    for(const key of frames.keys()) {
-      const offset=(key-id)*direction;
-      if(offset< -2 || offset>ahead)frames.delete(key);
+  const stride=sources.has(1)?1:sources.has(2)?2:sources.has(4)?4:8;
+  const nearest=sources.size ? Math.round(id/stride)*stride : 0;
+  const current=loadFrame(nearest);
+  if(current.ready && drawn!==nearest)paint(nearest,current);
+  if(!reduced.matches && sources.size) {
+    const ahead=tier==='uhd'?5:8;
+    for(const key of frames.keys()){
+      const offset=(key-nearest)*direction;
+      if(offset< -2*stride || offset>ahead*stride || key%stride)frames.delete(key);
     }
     for(let j=1;j<=ahead;j++){
-      const k=id+direction*j;
+      const k=nearest+direction*j*stride;
       if(k>=0 && k<=96)loadFrame(k);
     }
   }
   return current.decoded;
 }
 const last=markers.length-1;
-const stops=['Листайте вниз','К выводу','К рекомендациям','К инструкции','Сопоставить','Другой случай','К регистрации'];
+const stops=['Листайте вниз','К выводу','К рекомендациям','К инструкции','Сопоставить','Другой случай','Как работает Норма','К регистрации'];
 let position=0,range,raf,animation,lastTime=0,entrance=performance.now();
 let camera,geometry,width,height,shift,chapter=-1;
 function measure() {
@@ -95,7 +128,9 @@ function measure() {
 function switchChapter(i) {
   chapter=i;
   markers.forEach((m,k)=>k===i?m.setAttribute('aria-current','step'):m.removeAttribute('aria-current'));
-  const inside=i>0 && i<last;
+  const inside=i>0 && i<last-1;
+  models.inert=i!==last-1;
+  $('main').classList.toggle('explaining',i===last-1);
   $('main').classList.toggle('inside',inside);
   hero.inert=i!==0;final.inert=i!==last;desk.inert=!inside;
   $('.next').textContent=i===last?'↑ В начало':stops[i]+' ↓';
@@ -141,8 +176,17 @@ function render(t){
   $('.logo').style.transform='scale('+(1-.18*focus)+')';
   $('footer').style.opacity=fade;
   titles.forEach((el,k)=>el.style.opacity=i===k+1?fade:0);
-  desk.style.opacity=smooth(.42,.71,distance);
-  if(distance>.29) {
+  const deskDistance=Math.min(t,last-1-t);
+  desk.style.opacity=smooth(.42,.71,t)*(1-smooth(6.18,6.62,t));
+  const enter=smooth(6.36,6.92,t),exit=smooth(7.08,7.52,t);
+  models.style.opacity=enter*(1-exit);
+  models.style.translate=(1-enter-exit)*5+'vh';
+  roles.forEach((role,k)=>{
+    const progress=smooth(6.4+k*.105,6.78+k*.105,t);
+    role.style.opacity=progress;
+    role.style.transform='translateX('+(1-progress)*2+'vw)';
+  });
+  if(deskDistance>.29) {
     const viewing=t>=1.5 && t<5.5;
     const reveal=viewing?smooth(1.5,1.74,t)*(1-smooth(5.26,5.5,t)):fade;
     panels.forEach((el,k)=>{
@@ -156,7 +200,7 @@ function render(t){
     desk.style.setProperty('--link',smooth(4.36,4.98,t));
     desk.style.setProperty('--wipe',100*smooth(i-.27,i-.02,t)+'%');
     desk.style.setProperty('--arc',270*smooth(5.68,5.99,t)+'deg');
-    const f=t<1?48*smooth(.34,1,t):t>6?336-48*smooth(.34,1,last-t):48*t;
+    const f=t<1?48*smooth(.34,1,t):t>6?336-48*smooth(.34,1,deskDistance):48*t;
     fly(f);
   }
   return Promise.all(jobs);
@@ -179,6 +223,7 @@ function update(now) {
   if(Math.abs(target-position)<.00025) position=target;
   render(position);
   if(entrance!==null) {
+    if(!sources.size){entrance=now;letter(0);return;}
     const u=smooth(0,1330,now-entrance);
     letter(33*(1-u));
     if(u<1)schedule();else entrance=null;
@@ -204,7 +249,7 @@ addEventListener('scrollend',()=>{
   if(Math.abs(t-stop)>.13) go(stop);
 });
 addEventListener('resize',()=>{measure();schedule()});
-reduced.addEventListener('change',schedule);
+reduced.addEventListener('change',()=>{frames.clear();streamMotion();schedule()});
 if(typeof poses==='undefined') throw new Error('Missing Blender camera data');
 document.documentElement.classList.remove('static');
 measure();schedule();

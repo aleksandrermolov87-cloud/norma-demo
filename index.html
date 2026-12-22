@@ -10,7 +10,7 @@
 <meta property="og:description" content="Интерактивный разбор двух учебных случаев. Вход и регистрация не нужны.">
 <meta property="og:type" content="website">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=uhd1">
+<link rel="stylesheet" href="style.css?v=models1">
 <main>
   <header>
     <button class="logo" aria-label="NORMA, в начало"><img src="logo.svg" alt="NORMA"></button>
@@ -86,6 +86,20 @@
     <h2>Два источника. <em>Один вопрос пациентке</em></h2>
     <h2>Норма сама предлагает <em>нужный расчёт</em></h2>
   </div>
+  <section class="models" aria-labelledby="models-title">
+    <div class="model-intro">
+      <h2 id="models-title">Как Норма<br><em>готовит ответ</em></h2>
+      <p>Языковые модели в Норме специально настроены для разбора клинических случаев.</p>
+    </div>
+    <div class="model-flow">
+      <img src="models.webp" width="840" height="2520" alt="" decoding="async">
+      <ol>
+        <li><b>Выделяет главное</b><span>Находит в описании метформин, его дозу и показатель функции почек.</span></li>
+        <li><b>Сопоставляет источники</b><span>Находит условия для КТ с контрастом в рекомендациях и инструкции из ГРЛС.</span></li>
+        <li><b>Проверяет вывод</b><span>Показывает цитаты и подсказывает, что осталось уточнить у пациентки — дату КТ.</span></li>
+      </ol>
+    </div>
+  </section>
   <section class="final">
     <div class="eyebrow"><i></i>Помощник с клиническим мышлением</div>
     <h2>Разберите<br><em>свой случай</em></h2>
@@ -104,7 +118,8 @@
       <button data-go="4" aria-label="ГРЛС"></button>
       <button data-go="5" aria-label="Сопоставление"></button>
       <button data-go="6" aria-label="Случай 2. Полипэктомия"></button>
-      <button data-go="7" aria-label="Регистрация"></button>
+      <button data-go="7" aria-label="Как Норма готовит ответ"></button>
+      <button data-go="8" aria-label="Регистрация"></button>
     </nav>
   </footer>
 </main>
@@ -113,5 +128,5 @@
   <p id="demo-info">Регистрация пока закрыта. Аккаунт не создан, вход через Яндекс ID не требуется.</p>
   <button type="button" class="play close-dialog" autofocus>Понятно</button>
 </dialog>
-<script src="poses.js"></script><script src="motion.js?v=uhd1"></script>
+<script src="poses.js"></script><script src="motion.js?v=models1"></script>
 </html>
